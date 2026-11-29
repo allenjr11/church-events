@@ -1,0 +1,203 @@
+-- LOCAL DEVELOPMENT ONLY. Loaded by `supabase db reset`; never pushed to a
+-- hosted project. Creates two clearly labelled demo churches so the dashboard
+-- and tenant isolation can be exercised. Dates are relative to today.
+--
+--   admin@demo.church-events.local    / DemoPass123!  Church Admin, "Demo – Grace Community Church"
+--   finance@demo.church-events.local  / DemoPass123!  Finance Officer, same church
+--   hope@demo.church-events.local     / DemoPass123!  Church Admin, "Demo – Hope Chapel"
+
+create or replace function pg_temp.seed_user(p_email text, p_name text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, email_change, email_change_token_new, recovery_token
+  ) values (
+    '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', p_email,
+    extensions.crypt('DemoPass123!', extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', p_name), now(), now(),
+    '', '', '', ''
+  );
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), v_id, v_id::text,
+          jsonb_build_object('sub', v_id::text, 'email', p_email, 'email_verified', true),
+          'email', now(), now(), now());
+  return v_id;
+end;
+$$;
+
+create or replace function pg_temp.act_as(p_user uuid)
+returns void
+language sql
+as $$
+  select set_config('request.jwt.claims', jsonb_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+$$;
+
+do $$
+declare
+  v_admin uuid := pg_temp.seed_user('admin@demo.church-events.local', 'Grace Mwakyusa');
+  v_finance uuid := pg_temp.seed_user('finance@demo.church-events.local', 'Joseph Kimaro');
+  v_hope uuid := pg_temp.seed_user('hope@demo.church-events.local', 'Neema Hassan');
+  v_church uuid;
+  v_hope_church uuid;
+  v_youth uuid; v_prayer uuid; v_retreat uuid; v_thanks uuid; v_outreach uuid; v_baptism uuid;
+  v_approval uuid;
+  d date := current_date;
+begin
+  perform pg_temp.act_as(v_admin);
+  v_church := public.create_church('Demo – Grace Community Church', 'Dar es Salaam (sample data)', 'TZS',
+                                   'office@demo.church-events.local', '+255 700 000 000');
+
+  insert into public.church_members (church_id, user_id, role_id, status, invited_by, joined_at)
+  select v_church, v_finance, r.id, 'active', v_admin, now()
+  from public.roles r where r.church_id = v_church and r.key = 'finance_officer';
+  update public.profiles set active_church_id = v_church where id = v_finance;
+
+  insert into public.events (church_id, name, event_type, description, theme, location, start_date, end_date,
+                             start_time, end_time, expected_attendees, invited_guests, children_count, vip_count,
+                             speakers_count, priority, status, organizer_id, department_id, created_by)
+  values
+    (v_church, 'Youth Conference', 'youth_event', 'Three-day regional youth conference.', 'Rooted & Rising',
+     'Main Sanctuary', d + 18, d + 20, '09:00', '17:00', 350, 40, 20, 8, 4, 'high', 'planning', v_admin,
+     (select id from public.departments where church_id = v_church and name = 'Hospitality'), v_admin)
+    returning id into v_youth;
+
+  insert into public.events (church_id, name, event_type, location, start_date, end_date, start_time, end_time,
+                             expected_attendees, priority, status, organizer_id, created_by)
+  values (v_church, 'Overnight Prayer', 'overnight_prayer', 'Main Sanctuary', d + 6, d + 7, '21:00', '05:00',
+          150, 'medium', 'approved', v_admin, v_admin)
+  returning id into v_prayer;
+
+  insert into public.events (church_id, name, event_type, location, start_date, end_date, expected_attendees,
+                             priority, status, organizer_id, created_by)
+  values (v_church, 'Choir Retreat', 'retreat', 'Bagamoyo Retreat Centre', d - 12, d - 10, 45, 'medium',
+          'in_progress', v_admin, v_admin)
+  returning id into v_retreat;
+
+  insert into public.events (church_id, name, event_type, location, start_date, end_date, expected_attendees,
+                             invited_guests, priority, status, organizer_id, created_by)
+  values (v_church, 'Annual Thanksgiving Service', 'anniversary', 'Main Sanctuary', d + 40, d + 40, 600, 60,
+          'high', 'draft', v_admin, v_admin)
+  returning id into v_thanks;
+
+  insert into public.events (church_id, name, event_type, location, start_date, end_date, expected_attendees,
+                             priority, status, organizer_id, created_by)
+  values (v_church, 'Community Outreach – Mwananyamala', 'outreach', 'Mwananyamala Grounds', d + 75, d + 75,
+          250, 'medium', 'planning', v_admin, v_admin)
+  returning id into v_outreach;
+
+  insert into public.events (church_id, name, event_type, location, start_date, end_date, expected_attendees,
+                             priority, status, organizer_id, created_by)
+  values (v_church, 'Baptism Sunday', 'baptism', 'Kunduchi Beach', d + 27, d + 27, 120, 'low', 'approved',
+          v_admin, v_admin)
+  returning id into v_baptism;
+
+  -- Budget items (sample prices, entered by the demo user)
+  insert into public.budget_items (church_id, event_id, category_id, name, quantity, unit, unit_price,
+                                   price_source, assumption_note, status, created_by)
+  select v_church, i.event_id, (select id from public.budget_categories where church_id = v_church and key = i.cat),
+         i.name, i.qty, i.unit, i.price, 'user_entered', i.note, 'proposed', v_admin
+  from (values
+    (v_youth, 'food_catering', 'Lunch', 1050::numeric, 'plates', 6000::numeric, '350 attendees × 1 meal × 3 days'),
+    (v_youth, 'water_beverages', 'Drinking water (500 ml)', 2100, 'bottles', 500, '350 attendees × 2 bottles × 3 days'),
+    (v_youth, 'equipment_sound', 'Sound system hire', 3, 'days', 450000, 'One full PA rig per day'),
+    (v_youth, 'venue', 'Chairs hire', 370, 'chairs', 1500, '350 attendees + 20 reserve'),
+    (v_youth, 'guest_minister', 'Speaker honorarium', 4, 'speakers', 300000, NULL),
+    (v_youth, 'printing', 'Programme booklets', 400, 'copies', 1200, NULL),
+    (v_prayer, 'water_beverages', 'Tea and snacks', 150, 'servings', 2500, '150 attendees × 1 serving'),
+    (v_prayer, 'equipment_sound', 'Sound technician', 1, 'night', 200000, NULL),
+    (v_retreat, 'accommodation', 'Retreat rooms', 46, 'room-nights', 45000, '23 rooms × 2 nights'),
+    (v_retreat, 'transport', 'Coaster bus hire', 2, 'trips', 350000, 'One bus, there and back'),
+    (v_retreat, 'food_catering', 'Meals', 270, 'plates', 7000, '45 people × 3 meals × 2 days'),
+    (v_baptism, 'transport', 'Bus to the beach', 2, 'trips', 250000, NULL)
+  ) as i(event_id, cat, name, qty, unit, price, note);
+
+  -- Budget approvals: request as admin, decide as finance officer
+  insert into public.budget_approvals (church_id, event_id, amount, requested_by)
+  values (v_church, v_prayer, 650000, v_admin) returning id into v_approval;
+  perform pg_temp.act_as(v_finance);
+  update public.budget_approvals set status = 'approved', notes = 'Approved as submitted.' where id = v_approval;
+
+  perform pg_temp.act_as(v_admin);
+  insert into public.budget_approvals (church_id, event_id, amount, requested_by)
+  values (v_church, v_retreat, 5000000, v_admin) returning id into v_approval;
+  perform pg_temp.act_as(v_finance);
+  update public.budget_approvals set status = 'approved' where id = v_approval;
+
+  perform pg_temp.act_as(v_admin);
+  insert into public.budget_approvals (church_id, event_id, amount, requested_by)
+  values (v_church, v_baptism, 550000, v_admin) returning id into v_approval;
+  perform pg_temp.act_as(v_finance);
+  update public.budget_approvals set status = 'approved' where id = v_approval;
+
+  perform pg_temp.act_as(v_admin);
+  insert into public.budget_approvals (church_id, event_id, amount, requested_by)
+  values (v_church, v_youth, 12500000, v_admin);
+
+  -- Tasks
+  insert into public.tasks (church_id, event_id, title, status, priority, due_date, owner_id, department_id, created_by)
+  select v_church, t.event_id, t.title, t.status::public.task_status, t.priority::public.priority_level,
+         t.due, t.owner, (select id from public.departments where church_id = v_church and name = t.dept), v_admin
+  from (values
+    (v_youth, 'Form planning committee', 'completed', 'high', d - 20, v_admin, 'Hospitality'),
+    (v_youth, 'Draft and submit budget', 'completed', 'high', d - 5, v_finance, 'Finance'),
+    (v_youth, 'Send invitations to partner churches', 'in_progress', 'high', d - 2, v_admin, 'Protocol'),
+    (v_youth, 'Confirm caterer and menu', 'not_started', 'high', d + 3, v_finance, 'Catering'),
+    (v_youth, 'Book sound system', 'waiting', 'medium', d + 4, v_admin, 'Media'),
+    (v_youth, 'Print programme booklets', 'not_started', 'medium', d + 11, v_admin, 'Media'),
+    (v_youth, 'Final purchases', 'not_started', 'medium', d + 15, v_finance, 'Logistics'),
+    (v_prayer, 'Confirm prayer leaders', 'completed', 'medium', d - 1, v_admin, 'Prayer'),
+    (v_prayer, 'Arrange tea and snacks', 'in_progress', 'medium', d + 4, v_finance, 'Hospitality'),
+    (v_prayer, 'Test sound and lighting', 'not_started', 'medium', d + 5, v_admin, 'Media'),
+    (v_retreat, 'Book retreat centre', 'completed', 'high', d - 40, v_admin, 'Logistics'),
+    (v_retreat, 'Arrange transport', 'completed', 'high', d - 15, v_finance, 'Transport'),
+    (v_retreat, 'Reconcile retreat expenses', 'not_started', 'medium', d - 1, v_finance, 'Finance'),
+    (v_baptism, 'Baptism class for candidates', 'in_progress', 'high', d + 13, v_admin, 'Prayer'),
+    (v_baptism, 'Hire beach transport', 'not_started', 'medium', d + 20, v_finance, 'Transport'),
+    (v_thanks, 'Form thanksgiving committee', 'not_started', 'medium', d - 3, v_admin, 'Protocol'),
+    (v_outreach, 'Get local government permit', 'not_started', 'high', d + 30, v_admin, 'Protocol')
+  ) as t(event_id, title, status, priority, due, owner, dept);
+
+  -- Expenses (recorded by finance)
+  perform pg_temp.act_as(v_finance);
+  insert into public.expenses (church_id, event_id, category_id, item, amount, expense_date, payment_method,
+                               paid_by, receipt_number, recorded_by)
+  select v_church, x.event_id, (select id from public.budget_categories where church_id = v_church and key = x.cat),
+         x.item, x.amount, x.dt, x.method, 'Joseph Kimaro', x.receipt, v_finance
+  from (values
+    (v_retreat, 'accommodation', 'Retreat centre rooms', 2070000::numeric, d - 30, 'bank_transfer', 'RC-1042'),
+    (v_retreat, 'transport', 'Coaster bus hire', 700000, d - 13, 'mobile_money', 'MP-88213'),
+    (v_retreat, 'food_catering', 'Retreat meals', 1960000, d - 10, 'cash', 'CT-301'),
+    (v_prayer, 'water_beverages', 'Tea, sugar and snacks', 210000, d - 1, 'cash', 'SH-554'),
+    (v_youth, 'printing', 'Conference banners (deposit)', 350000, d - 4, 'mobile_money', 'PR-0991'),
+    (v_youth, 'venue', 'Chair hire deposit', 280000, d - 1, 'cash', NULL)
+  ) as x(event_id, cat, item, amount, dt, method, receipt);
+
+  update public.expenses set approval_status = 'approved'
+  where church_id = v_church and item in ('Retreat centre rooms', 'Coaster bus hire', 'Retreat meals',
+                                          'Tea, sugar and snacks', 'Conference banners (deposit)');
+
+  -- A few notifications for the admin
+  insert into public.notifications (church_id, user_id, type, title, body, link)
+  values
+    (v_church, v_admin, 'budget_approval', 'Budget approval requested',
+     'Youth Conference requests an approved budget of TZS 12,500,000.', '/dashboard'),
+    (v_church, v_admin, 'task_overdue', 'Task overdue',
+     '"Send invitations to partner churches" was due 2 days ago.', '/dashboard'),
+    (v_church, v_admin, 'expense_recorded', 'Expense awaiting approval',
+     'Chair hire deposit (TZS 280,000) was recorded for Youth Conference.', '/dashboard');
+
+  -- Second, isolated church
+  perform pg_temp.act_as(v_hope);
+  v_hope_church := public.create_church('Demo – Hope Chapel', 'Arusha (sample data)', 'TZS');
+  insert into public.events (church_id, name, event_type, start_date, end_date, expected_attendees, status, created_by)
+  values (v_hope_church, 'Hope Chapel Revival Week', 'crusade', d + 9, d + 13, 800, 'planning', v_hope);
+
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
