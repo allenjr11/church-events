@@ -46,7 +46,7 @@ function CategoryItem({ category: c, canEdit, isFirst, isLast }: { category: Cat
           {!c.isActive && <Badge variant="muted">Archived</Badge>}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {[c.description, c.usage ? `Used by ${c.usage} item${c.usage === 1 ? "" : "s"} or prices` : "Not used yet"].filter(Boolean).join(" · ")}
+          {[c.description, c.usage ? `In use by ${c.usage} budget item${c.usage === 1 ? "" : "s"}, prices or expenses` : "Not used yet"].filter(Boolean).join(" · ")}
         </p>
       </div>
       {canEdit && (
@@ -68,10 +68,12 @@ function CategoryItem({ category: c, canEdit, isFirst, isLast }: { category: Cat
           >
             {c.isActive ? <Archive /> : <ArchiveRestore />}
           </Button>
-          {c.usage === 0 && (
+          {c.usage === 0 ? (
             <Button variant="ghost" size="icon-sm" aria-label={`Delete ${c.name}`} disabled={pending} onClick={() => run(() => deleteCategory(c.id))}>
               <Trash2 />
             </Button>
+          ) : (
+            <span className="size-7" aria-hidden />
           )}
         </div>
       )}

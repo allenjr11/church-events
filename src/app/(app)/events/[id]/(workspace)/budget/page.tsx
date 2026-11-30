@@ -354,15 +354,15 @@ function CategorySection({
         <p className="px-5 py-4 text-sm text-muted-foreground">No items in this category yet.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-sm">
+          <table className="w-full min-w-[680px] table-fixed text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-5 py-2 font-medium">Item</th>
-                <th className="px-3 py-2 text-right font-medium">Quantity</th>
-                <th className="px-3 py-2 text-right font-medium">Unit price</th>
-                <th className="px-3 py-2 text-right font-medium">Total</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                {editable && <th className="w-10 px-2 py-2" aria-label="Actions" />}
+                <th className="w-32 px-3 py-2 text-right font-medium">Quantity</th>
+                <th className="w-36 px-3 py-2 text-right font-medium">Unit price</th>
+                <th className="w-36 px-3 py-2 text-right font-medium">Total</th>
+                <th className="w-28 px-3 py-2 font-medium">Status</th>
+                {editable && <th className="w-12 px-2 py-2" aria-label="Actions" />}
               </tr>
             </thead>
             <tbody className="divide-y">
