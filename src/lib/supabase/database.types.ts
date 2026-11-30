@@ -57,14 +57,14 @@ isOneToOne: false
                   ]
                 },"budget_approvals": {
                   Row: {
-                    "amount": number,"church_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"event_id": string,"id": string,"notes": string | null,"requested_at": string,"requested_by": string | null,"status": Database["public"]['Enums']["approval_status"],"updated_at": string
+                    "amount": number,"church_id": string,"contingency_pct": number | null,"created_at": string,"currency": string | null,"decided_at": string | null,"decided_by": string | null,"decision_notes": string | null,"event_id": string,"id": string,"item_count": number | null,"notes": string | null,"requested_at": string,"requested_by": string | null,"snapshot": NonNullable<Json>,"status": Database["public"]['Enums']["approval_status"],"subtotal": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"church_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"event_id": string,"id"?: string,"notes"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["approval_status"],"updated_at"?: string
+                    "amount": number,"church_id": string,"contingency_pct"?: number | null,"created_at"?: string,"currency"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_notes"?: string | null,"event_id": string,"id"?: string,"item_count"?: number | null,"notes"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"snapshot"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["approval_status"],"subtotal"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"church_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"event_id"?: string,"id"?: string,"notes"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"status"?: Database["public"]['Enums']["approval_status"],"updated_at"?: string
+                    "amount"?: number,"church_id"?: string,"contingency_pct"?: number | null,"created_at"?: string,"currency"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"decision_notes"?: string | null,"event_id"?: string,"id"?: string,"item_count"?: number | null,"notes"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"snapshot"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["approval_status"],"subtotal"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -109,14 +109,14 @@ isOneToOne: false
                   ]
                 },"budget_items": {
                   Row: {
-                    "assumption_note": string | null,"catalog_item_id": string | null,"category_id": string | null,"church_id": string,"created_at": string,"created_by": string | null,"description": string | null,"event_id": string,"id": string,"name": string,"notes": string | null,"price_source": Database["public"]['Enums']["price_source"],"quantity": number,"sort_order": number,"status": Database["public"]['Enums']["budget_item_status"],"supplier_id": string | null,"total": number | null,"unit": string | null,"unit_price": number,"updated_at": string
+                    "assumption_note": string | null,"calc_inputs": Json | null,"calculator": string | null,"catalog_item_id": string | null,"category_id": string | null,"church_id": string,"created_at": string,"created_by": string | null,"description": string | null,"event_id": string,"id": string,"name": string,"notes": string | null,"price_source": Database["public"]['Enums']["price_source"],"priced_at": string | null,"quantity": number,"quantity_source": string,"requirement_key": string | null,"sort_order": number,"status": Database["public"]['Enums']["budget_item_status"],"supplier_id": string | null,"total": number | null,"unit": string | null,"unit_price": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assumption_note"?: string | null,"catalog_item_id"?: string | null,"category_id"?: string | null,"church_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_id": string,"id"?: string,"name": string,"notes"?: string | null,"price_source"?: Database["public"]['Enums']["price_source"],"quantity"?: number,"sort_order"?: number,"status"?: Database["public"]['Enums']["budget_item_status"],"supplier_id"?: string | null,"total"?: never,"unit"?: string | null,"unit_price"?: number,"updated_at"?: string
+                    "assumption_note"?: string | null,"calc_inputs"?: Json | null,"calculator"?: string | null,"catalog_item_id"?: string | null,"category_id"?: string | null,"church_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_id": string,"id"?: string,"name": string,"notes"?: string | null,"price_source"?: Database["public"]['Enums']["price_source"],"priced_at"?: string | null,"quantity"?: number,"quantity_source"?: string,"requirement_key"?: string | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["budget_item_status"],"supplier_id"?: string | null,"total"?: never,"unit"?: string | null,"unit_price"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "assumption_note"?: string | null,"catalog_item_id"?: string | null,"category_id"?: string | null,"church_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"price_source"?: Database["public"]['Enums']["price_source"],"quantity"?: number,"sort_order"?: number,"status"?: Database["public"]['Enums']["budget_item_status"],"supplier_id"?: string | null,"total"?: never,"unit"?: string | null,"unit_price"?: number,"updated_at"?: string
+                    "assumption_note"?: string | null,"calc_inputs"?: Json | null,"calculator"?: string | null,"catalog_item_id"?: string | null,"category_id"?: string | null,"church_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"event_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"price_source"?: Database["public"]['Enums']["price_source"],"priced_at"?: string | null,"quantity"?: number,"quantity_source"?: string,"requirement_key"?: string | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["budget_item_status"],"supplier_id"?: string | null,"total"?: never,"unit"?: string | null,"unit_price"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"churches": {
                   Row: {
-                    "address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"currency": string,"default_contingency_pct": number,"default_reserve_pct": number,"id": string,"location": string | null,"logo_url": string | null,"name": string,"timezone": string,"updated_at": string
+                    "address": string | null,"allow_budget_self_approval": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"currency": string,"default_contingency_pct": number,"default_reserve_pct": number,"id": string,"location": string | null,"logo_url": string | null,"name": string,"price_stale_days": number,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"default_contingency_pct"?: number,"default_reserve_pct"?: number,"id"?: string,"location"?: string | null,"logo_url"?: string | null,"name": string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"allow_budget_self_approval"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"default_contingency_pct"?: number,"default_reserve_pct"?: number,"id"?: string,"location"?: string | null,"logo_url"?: string | null,"name": string,"price_stale_days"?: number,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"default_contingency_pct"?: number,"default_reserve_pct"?: number,"id"?: string,"location"?: string | null,"logo_url"?: string | null,"name"?: string,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"allow_budget_self_approval"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"default_contingency_pct"?: number,"default_reserve_pct"?: number,"id"?: string,"location"?: string | null,"logo_url"?: string | null,"name"?: string,"price_stale_days"?: number,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -343,6 +343,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"event_budget_categories": {
+                  Row: {
+                    "category_id": string,"church_id": string,"created_at": string,"event_id": string,"id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"church_id": string,"created_at"?: string,"event_id": string,"id"?: string,"sort_order"?: number
+                  }
+                  Update: {
+                    "category_id"?: string,"church_id"?: string,"created_at"?: string,"event_id"?: string,"id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_budget_categories_category_id_church_id_fkey"
+      columns: ["category_id","church_id"]
+isOneToOne: false
+      referencedRelation: "budget_categories"
+      referencedColumns: ["id","church_id"]
+    },{
+      foreignKeyName: "event_budget_categories_event_id_church_id_fkey"
+      columns: ["event_id","church_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id","church_id"]
     }
                   ]
                 },"event_requirements": {
@@ -755,7 +781,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "claim_invitations":
+            "apply_template_budget_categories":
+{ Args: { "p_event_id": string,"p_template_id": string }; Returns: number
+                           },
+"apply_template_categories_internal":
+{ Args: { "p_event_id": string,"p_template_id": string }; Returns: number
+                           },
+"budget_is_locked":
+{ Args: { "p_event_id": string }; Returns: boolean
+                           },
+"claim_invitations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "create_church":
@@ -763,6 +798,9 @@ isOneToOne: false
                            },
 "dashboard_summary":
 { Args: { "p_church_id": string,"p_from": string,"p_to": string }; Returns: Json
+                           },
+"decide_budget_approval":
+{ Args: { "p_approval_id": string,"p_notes"?: string,"p_status": string }; Returns: undefined
                            },
 "format_amount":
 { Args: { "p_amount": number,"p_church_id": string }; Returns: string
@@ -796,8 +834,23 @@ isOneToOne: false
 "is_super_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"reorder_budget_categories":
+{ Args: { "p_category_ids": (string)[],"p_church_id": string }; Returns: undefined
+                           },
+"reorder_budget_items":
+{ Args: { "p_event_id": string,"p_item_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_event_budget_categories":
+{ Args: { "p_category_ids": (string)[],"p_event_id": string }; Returns: undefined
+                           },
+"request_budget_approval":
+{ Args: { "p_event_id": string,"p_notes"?: string }; Returns: string
+                           },
 "save_event":
 { Args: { "p_church_id": string,"p_event": Json,"p_event_id"?: string,"p_requirements"?: Json }; Returns: string
+                           },
+"set_event_budget_settings":
+{ Args: { "p_contingency_pct": number,"p_currency": string,"p_event_id": string }; Returns: undefined
                            },
 "shares_church_with":
 { Args: { "p_user_id": string }; Returns: boolean

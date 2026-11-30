@@ -105,7 +105,7 @@ begin
   from (values
     (v_youth, 'food_catering', 'Lunch', 1050::numeric, 'plates', 6000::numeric, '350 attendees × 1 meal × 3 days'),
     (v_youth, 'water_beverages', 'Drinking water (500 ml)', 2100, 'bottles', 500, '350 attendees × 2 bottles × 3 days'),
-    (v_youth, 'equipment_sound', 'Sound system hire', 3, 'days', 450000, 'One full PA rig per day'),
+    (v_youth, 'equipment_sound', 'Sound system hire', 3, 'days', 400000, 'One full PA rig per day'),
     (v_youth, 'venue', 'Chairs hire', 370, 'chairs', 1500, '350 attendees + 20 reserve'),
     (v_youth, 'guest_minister', 'Speaker honorarium', 4, 'speakers', 300000, NULL),
     (v_youth, 'printing', 'Programme booklets', 400, 'copies', 1200, NULL),
@@ -117,11 +117,34 @@ begin
     (v_baptism, 'transport', 'Bus to the beach', 2, 'trips', 250000, NULL)
   ) as i(event_id, cat, name, qty, unit, price, note);
 
+  -- Suppliers and price catalog (sample prices entered by the demo user). The
+  -- sound hire price is deliberately old so the stale-price alert shows.
+  insert into public.suppliers (church_id, name, contact_person, phone)
+  values
+    (v_church, 'Mama Upendo Catering (sample)', 'Upendo Mrema', '+255 700 000 101'),
+    (v_church, 'Kilimanjaro Water Depot (sample)', NULL, '+255 700 000 102'),
+    (v_church, 'Sauti Sound Hire (sample)', 'Baraka Said', '+255 700 000 103'),
+    (v_church, 'Mwenge Coaches (sample)', NULL, '+255 700 000 104');
+
+  insert into public.price_catalog (church_id, item_name, category_id, unit, unit_price, currency, supplier_id, notes, price_updated_at)
+  select v_church, p.item, (select id from public.budget_categories where church_id = v_church and key = p.cat),
+         p.unit, p.price, 'TZS', (select id from public.suppliers where church_id = v_church and name = p.supplier),
+         p.notes, now() - make_interval(days => p.age)
+  from (values
+    ('Lunch (rice, stew, vegetables)', 'food_catering', 'plates', 6000::numeric, 'Mama Upendo Catering (sample)', 'Includes serving staff', 20),
+    ('Drinking water 500 ml', 'water_beverages', 'bottles', 500, 'Kilimanjaro Water Depot (sample)', NULL, 10),
+    ('Soft drink 350 ml', 'water_beverages', 'bottles', 800, 'Kilimanjaro Water Depot (sample)', NULL, 35),
+    ('Plastic chair hire', 'venue', 'chairs', 1500, NULL, 'Per chair per day', 45),
+    ('PA sound system hire', 'equipment_sound', 'days', 400000, 'Sauti Sound Hire (sample)', 'Quote from last year', 200),
+    ('Coaster bus hire (30 seats)', 'transport', 'vehicle-days', 350000, 'Mwenge Coaches (sample)', 'Driver included', 60),
+    ('Diesel', 'fuel_logistics', 'litres', 3200, NULL, 'Pump price', 5)
+  ) as p(item, cat, unit, price, supplier, notes, age);
+
   -- Budget approvals: request as admin, decide as finance officer
   insert into public.budget_approvals (church_id, event_id, amount, requested_by)
   values (v_church, v_prayer, 650000, v_admin) returning id into v_approval;
   perform pg_temp.act_as(v_finance);
-  update public.budget_approvals set status = 'approved', notes = 'Approved as submitted.' where id = v_approval;
+  update public.budget_approvals set status = 'approved', decision_notes = 'Approved as submitted.' where id = v_approval;
 
   perform pg_temp.act_as(v_admin);
   insert into public.budget_approvals (church_id, event_id, amount, requested_by)
@@ -135,9 +158,30 @@ begin
   perform pg_temp.act_as(v_finance);
   update public.budget_approvals set status = 'approved' where id = v_approval;
 
+  -- Youth Conference: items priced from the catalog (the sound hire price is
+  -- stale), then submitted for approval.
   perform pg_temp.act_as(v_admin);
-  insert into public.budget_approvals (church_id, event_id, amount, requested_by)
-  values (v_church, v_youth, 12500000, v_admin);
+  update public.budget_items bi
+  set catalog_item_id = pc.id,
+      price_source = case when pc.unit_price = bi.unit_price then 'catalog'::public.price_source else 'user_entered'::public.price_source end,
+      supplier_id = pc.supplier_id
+  from public.price_catalog pc
+  where bi.event_id = v_youth and pc.church_id = v_church
+    and (bi.name, pc.item_name) in (('Lunch', 'Lunch (rice, stew, vegetables)'), ('Drinking water (500 ml)', 'Drinking water 500 ml'),
+                                    ('Chairs hire', 'Plastic chair hire'), ('Sound system hire', 'PA sound system hire'));
+  perform public.request_budget_approval(v_youth, 'Includes honoraria for four speakers.');
+
+  -- Thanksgiving: a draft budget with an unpriced calculated item and an estimate
+  insert into public.budget_items (church_id, event_id, category_id, name, quantity, unit, unit_price, price_source,
+                                   quantity_source, calculator, assumption_note, sort_order, created_by)
+  select v_church, v_thanks, (select id from public.budget_categories where church_id = v_church and key = i.cat),
+         i.name, i.qty, i.unit, i.price, i.source::public.price_source, i.qsource, i.calc, i.note, i.ord, v_admin
+  from (values
+    ('food_catering', 'Thanksgiving lunch', 693::numeric, 'plates', NULL::numeric, 'user_entered', 'calculated', 'food',
+     '660 people (600 expected + 60 invited guests) × 1 meal × 1 day, plus 5% food reserve', 1),
+    ('venue', 'Tent hire (100 seats)', 6, 'tents', 150000, 'estimate', 'manual', NULL, NULL, 2),
+    ('decorations', 'Sanctuary decorations', 1, 'set', 800000, 'user_entered', 'manual', NULL, NULL, 3)
+  ) as i(cat, name, qty, unit, price, source, qsource, calc, note, ord);
 
   -- Tasks
   insert into public.tasks (church_id, event_id, title, status, priority, due_date, owner_id, department_id, created_by)
