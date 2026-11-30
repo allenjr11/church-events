@@ -10,6 +10,7 @@ const TABS = [
   { href: "/settings/members", label: "Members" },
   { href: "/settings/roles", label: "Roles & permissions" },
   { href: "/settings/event-types", label: "Event types" },
+  { href: "/settings/budget", label: "Budget & categories" },
   { href: "/settings/profile", label: "My profile" },
 ];
 

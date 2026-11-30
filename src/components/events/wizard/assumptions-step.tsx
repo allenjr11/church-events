@@ -42,7 +42,7 @@ export function AssumptionsStep({
       <div>
         <h2 className="text-base font-semibold">Planning assumptions</h2>
         <p className="text-sm text-muted-foreground">
-          These drive the calculated quantities below and, from stage 3, the budget. Defaults come from your church settings
+          These drive the calculated quantities below and the budget’s smart quantities. Defaults come from your church settings
           {template ? ` and the “${template}” template` : ""}; change anything that does not fit.
         </p>
       </div>

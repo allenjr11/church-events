@@ -229,8 +229,6 @@ begin
   -- A few notifications for the admin
   insert into public.notifications (church_id, user_id, type, title, body, link)
   values
-    (v_church, v_admin, 'budget_approval', 'Budget approval requested',
-     'Youth Conference requests an approved budget of TZS 12,500,000.', '/dashboard'),
     (v_church, v_admin, 'task_overdue', 'Task overdue',
      '"Send invitations to partner churches" was due 2 days ago.', '/dashboard'),
     (v_church, v_admin, 'expense_recorded', 'Expense awaiting approval',
