@@ -55,3 +55,8 @@ export function todayIn(timeZone: string) {
     new Date(),
   );
 }
+
+export function timeRange(start: string | null, end: string | null) {
+  if (!start) return null;
+  return end ? `${start.slice(0, 5)}–${end.slice(0, 5)}` : `from ${start.slice(0, 5)}`;
+}

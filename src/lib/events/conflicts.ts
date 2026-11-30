@@ -63,7 +63,9 @@ export function occupiedIntervals(e: Pick<SchedulableEvent, "start_date" | "end_
   return [[start, end]] as [number, number][];
 }
 
-export function overlapsInTime(a: SchedulableEvent, b: SchedulableEvent) {
+type Timing = Pick<SchedulableEvent, "start_date" | "end_date" | "start_time" | "end_time">;
+
+export function overlapsInTime(a: Timing, b: Timing) {
   // An overnight event can spill up to a day past its end date, so only skip pairs further apart.
   if (dayNumber(a.start_date) - dayNumber(b.end_date) > 1 || dayNumber(b.start_date) - dayNumber(a.end_date) > 1) return false;
   const ia = occupiedIntervals(a);

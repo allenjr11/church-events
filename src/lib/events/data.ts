@@ -2,6 +2,7 @@ import "server-only";
 
 import { addDays, format, parseISO } from "date-fns";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import type { ChurchContext } from "@/lib/auth/context";
 import type { Database } from "@/lib/supabase/database.types";
@@ -167,8 +168,9 @@ export type EventDetail = EventRow & {
   requirements: RequirementRow[];
 };
 
-export async function getEvent(ctx: ChurchContext, id: string): Promise<EventDetail> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+/** Per-render cached so the workspace layout and its tab pages share one query. */
+export const getEvent = cache(async (churchId: string, id: string): Promise<EventDetail> => {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
@@ -176,13 +178,13 @@ export async function getEvent(ctx: ChurchContext, id: string): Promise<EventDet
       "*, organizer:profiles!events_organizer_id_fkey(full_name, email), department:departments!events_department_id_church_id_fkey(name), template:event_templates!events_template_id_fkey(id, name), requirements:event_requirements(*)",
     )
     .eq("id", id)
-    .eq("church_id", ctx.church.id)
+    .eq("church_id", churchId)
     .order("sort_order", { referencedTable: "event_requirements" })
     .maybeSingle();
   if (error) throw new Error(`Event failed to load: ${error.message}`);
   if (!data) notFound();
   return data as EventDetail;
-}
+});
 
 // ---------------------------------------------------------------------------
 // Scheduling and conflicts

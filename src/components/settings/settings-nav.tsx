@@ -9,6 +9,7 @@ const TABS = [
   { href: "/settings", label: "Church profile" },
   { href: "/settings/members", label: "Members" },
   { href: "/settings/roles", label: "Roles & permissions" },
+  { href: "/settings/event-types", label: "Event types" },
   { href: "/settings/profile", label: "My profile" },
 ];
 
