@@ -204,7 +204,7 @@ begin
 
   insert into public.event_requirements (church_id, event_id, key, label, quantity, unit, quantity_source, calculation, sort_order)
   values
-    (v_church, v_youth, 'food', 'Food / meals', 1324, 'plates', 'calculated',
+    (v_church, v_youth, 'food', 'Food / meals', 1380, 'plates', 'calculated',
      '408 people (350 expected +5% extra + 40 invited guests) × 1 meals × 3 days + 30 volunteers × 1 meals × 3 days, plus 5% food reserve', 1),
     (v_church, v_youth, 'water', 'Drinking water', 2628, 'bottles', 'calculated',
      '408 people (350 expected +5% extra + 40 invited guests) + 30 volunteers × 2 bottles × 3 days', 2),
