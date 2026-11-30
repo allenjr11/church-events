@@ -43,7 +43,7 @@ export const ASSUMPTION_SECTIONS: { title: string; fields: AssumptionField[] }[]
     fields: [
       { key: "extraAttendancePct", label: "Extra attendance", unit: "%", hint: "Walk-ins on top of expected attendees. Also sizes chairs and printing.", step: 1, max: 100 },
       { key: "foodReservePct", label: "Food reserve", unit: "%", hint: "Extra plates so food does not run out.", step: 1, max: 100 },
-      { key: "contingencyPct", label: "Budget contingency", unit: "%", hint: "Added on top of the budget subtotal (used by the budget in stage 3).", step: 0.5, max: 100 },
+      { key: "contingencyPct", label: "Budget contingency", unit: "%", hint: "Added on top of the budget subtotal.", step: 0.5, max: 100 },
     ],
   },
   {

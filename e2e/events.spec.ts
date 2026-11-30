@@ -45,7 +45,7 @@ test("plan an event from a template with a custom type, save it as a template, t
   const eventUrl = page.url();
   const tabs = page.getByRole("navigation", { name: "Event sections" });
   await expect(tabs.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
-  await expect(tabs.getByText("Budget")).toHaveAttribute("aria-disabled", "true");
+  await expect(tabs.getByRole("link", { name: "Budget" })).toBeVisible();
   await expect(tabs.getByText("Procurement")).toHaveAttribute("aria-disabled", "true");
   await tabs.getByRole("link", { name: "Plan" }).click();
   await expect(page.getByText("Bibles").first()).toBeVisible();

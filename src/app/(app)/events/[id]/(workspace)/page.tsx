@@ -112,7 +112,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               ? `${money(o.budget.actual)} spent · ${money(Math.max(o.budget.approved - o.budget.actual, 0))} left`
               : o.budget.itemCount
                 ? `${money(o.budget.planned)} planned incl. ${formatNumber(o.budget.contingencyPct)}% contingency`
-                : "Budget items arrive with the budget module (stage 3)"
+                : "No budget items yet. Start on the Budget tab."
           }
         />
         <KpiCard

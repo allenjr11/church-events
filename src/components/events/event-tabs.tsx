@@ -12,7 +12,7 @@ type Tab = { label: string; segment?: string; stage?: number };
 const TABS: Tab[] = [
   { label: "Overview", segment: "" },
   { label: "Plan", segment: "plan" },
-  { label: "Budget", stage: 3 },
+  { label: "Budget", segment: "budget" },
   { label: "Timeline", stage: 4 },
   { label: "Tasks", stage: 4 },
   { label: "Procurement", stage: 5 },

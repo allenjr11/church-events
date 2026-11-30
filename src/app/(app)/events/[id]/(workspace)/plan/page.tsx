@@ -131,7 +131,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
       <Card>
         <CardHeader>
           <CardTitle>Assumptions</CardTitle>
-          <CardDescription>Used to calculate quantities, and from stage 3 the budget.</CardDescription>
+          <CardDescription>Used to calculate quantities here and smart quantities on the Budget tab.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-5">
           {ASSUMPTION_SECTIONS.map((section) => (
