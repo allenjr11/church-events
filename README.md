@@ -6,7 +6,10 @@ Built with Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v
 
 ## Status
 
-Stage 1 of 7 (foundation) is complete: auth, multi-church structure, roles and permissions enforced by row level security, the app shell and a dashboard driven by real data. Modules from later stages appear in the sidebar as disabled with their stage number. See the roadmap in the project docs for what each stage delivers.
+Stages 1–2 of 7 are complete. Modules and event tabs from later stages appear disabled with their stage number. See the roadmap in the project docs for what each stage delivers.
+
+- **Stage 1 – foundation:** auth, multi-church structure, roles and permissions enforced by row level security, the app shell and a dashboard driven by real data.
+- **Stage 2 – events:** a three-step event wizard (details → requirements → assumptions & review) with calculated quantities and live calendar-clash checks; the event workspace (Overview, Plan and Attendance tabs; later tabs disabled); built-in and custom event types; 12 ready-made templates plus "save event as template"; and a calendar with month, week, day and list views that flags events sharing a venue, equipment or organizer.
 
 ## Local development
 
@@ -32,7 +35,7 @@ Local services: Studio at http://127.0.0.1:54323, Mailpit (captures sign-up and 
 | `finance@demo.church-events.local` | `DemoPass123!` | Finance Officer, same church |
 | `hope@demo.church-events.local` | `DemoPass123!` | Church Admin, "Demo – Hope Chapel" (separate tenant) |
 
-Sample prices in the seed are demo values entered by the demo user, not estimates.
+Sample prices in the seed are demo values entered by the demo user, not estimates. Grace Community Church has eight events, including a "Choir Rehearsal Weekend" that deliberately clashes with the "Youth Conference" (same venue, sound system and organizer) and an event with a custom type.
 
 ### Useful scripts
 
@@ -41,6 +44,8 @@ Sample prices in the seed are demo values entered by the demo user, not estimate
 | `pnpm db:reset` | Recreate the local database from migrations + seed |
 | `pnpm db:types` | Regenerate `src/lib/supabase/database.types.ts` after a schema change |
 | `pnpm test:rls` | Run the RLS smoke test (`supabase/tests/rls_smoke.sql`) against the seeded local DB |
+| `pnpm test` | Unit tests (Vitest) for quantity calculations, clash detection, calendar layout, templates and risks |
+| `pnpm test:e2e` | Playwright end-to-end tests against the seeded local DB. Starts `pnpm start` on port 3000 unless a server is already running there (run `pnpm build` first), or set `E2E_BASE_URL`. `E2E_VIDEO=1` records videos with a visible cursor into `test-results/` |
 | `pnpm typecheck` / `pnpm lint` / `pnpm build` | Static checks and production build |
 
 ## Environment variables
@@ -72,5 +77,7 @@ No service-role or secret key is used by the app; every query runs as the signed
 - **Roles:** per-church `roles` rows with a `permissions text[]` list (Church Admin, Pastor/Leadership, Event Organizer, Finance Officer, Department Leader, Viewer). A deferred constraint keeps at least one Church Admin per church. `profiles.is_super_admin` is a platform flag users cannot set.
 - **Onboarding:** `create_church()` seeds roles, 13 departments and 18 budget categories, and makes the caller Church Admin. `invite_member()` adds existing users immediately or stores an email invitation that `claim_invitations()` accepts on sign-in.
 - **Dashboard:** `dashboard_summary()` is a `security invoker` SQL function, so its aggregates are still filtered by RLS.
-- **Activity log:** triggers on events, tasks, expenses, budget approvals and memberships write `event_activities`.
+- **Activity log:** triggers on events, tasks, expenses, budget approvals and memberships write `event_activities`; reschedules, edits, deletions and new church templates are logged too.
+- **Events:** `save_event()` (`security invoker`) creates or updates an event with its requirements in one transaction, checks the organizer and template belong to the church, and records new custom type names in `custom_event_types`. Templates live in `event_templates.config` (defaults, requirement keys, per-person assumptions, departments, budget categories and a relative task timeline); system templates have no `church_id` and cannot be edited.
+- **Quantities and clashes:** `src/lib/events/assumptions.ts` turns attendance and per-person assumptions into quantities with a written explanation; `src/lib/events/conflicts.ts` finds overlapping events (daily time windows, multi-day and overnight events) and flags shared venues, shared equipment and organizers.
 - **App code:** `src/proxy.ts` refreshes sessions and gates routes; `src/lib/auth/context.ts` is the data-access layer for the current user, active church and permissions; server actions in `src/lib/actions` re-validate input with the same Zod schemas as the forms.

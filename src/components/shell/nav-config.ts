@@ -36,8 +36,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Planning",
     items: [
-      { label: "Events", href: "/events", icon: CalendarDays, stage: 2 },
-      { label: "Event Calendar", href: "/calendar", icon: CalendarRange, stage: 2 },
+      { label: "Events", href: "/events", icon: CalendarDays },
+      { label: "Event Calendar", href: "/calendar", icon: CalendarRange },
       { label: "Planning Assistant", href: "/assistant", icon: Sparkles, stage: 6 },
       { label: "Tasks & Timeline", href: "/tasks", icon: ListChecks, stage: 4 },
       { label: "Departments", href: "/departments", icon: Users, stage: 4 },

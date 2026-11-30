@@ -203,6 +203,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"custom_event_types": {
+                  Row: {
+                    "church_id": string,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "church_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "custom_event_types_church_id_fkey"
+      columns: ["church_id"]
+isOneToOne: false
+      referencedRelation: "churches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "custom_event_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"department_members": {
                   Row: {
                     "church_id": string,"created_at": string,"department_id": string,"user_id": string
@@ -321,14 +347,14 @@ isOneToOne: false
                   ]
                 },"event_requirements": {
                   Row: {
-                    "church_id": string,"created_at": string,"event_id": string,"id": string,"is_custom": boolean,"key": string,"label": string,"notes": string | null,"quantity": number | null,"sort_order": number,"unit": string | null,"updated_at": string
+                    "calculation": string | null,"church_id": string,"created_at": string,"event_id": string,"id": string,"is_custom": boolean,"key": string,"label": string,"notes": string | null,"quantity": number | null,"quantity_source": string,"sort_order": number,"unit": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "church_id": string,"created_at"?: string,"event_id": string,"id"?: string,"is_custom"?: boolean,"key": string,"label": string,"notes"?: string | null,"quantity"?: number | null,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string
+                    "calculation"?: string | null,"church_id": string,"created_at"?: string,"event_id": string,"id"?: string,"is_custom"?: boolean,"key": string,"label": string,"notes"?: string | null,"quantity"?: number | null,"quantity_source"?: string,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "church_id"?: string,"created_at"?: string,"event_id"?: string,"id"?: string,"is_custom"?: boolean,"key"?: string,"label"?: string,"notes"?: string | null,"quantity"?: number | null,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string
+                    "calculation"?: string | null,"church_id"?: string,"created_at"?: string,"event_id"?: string,"id"?: string,"is_custom"?: boolean,"key"?: string,"label"?: string,"notes"?: string | null,"quantity"?: number | null,"quantity_source"?: string,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -769,6 +795,9 @@ isOneToOne: false
                            },
 "is_super_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"save_event":
+{ Args: { "p_church_id": string,"p_event": Json,"p_event_id"?: string,"p_requirements"?: Json }; Returns: string
                            },
 "shares_church_with":
 { Args: { "p_user_id": string }; Returns: boolean
