@@ -192,6 +192,45 @@ begin
     (v_church, v_admin, 'expense_recorded', 'Expense awaiting approval',
      'Chair hire deposit (TZS 280,000) was recorded for Youth Conference.', '/dashboard');
 
+  -- Requirements and assumptions captured by the event wizard
+  perform pg_temp.act_as(v_admin);
+  update public.events
+  set assumptions = '{"mealsPerPerson": 1, "waterBottlesPerPerson": 2, "softDrinksPerPerson": 1, "teaServingsPerPerson": 0,
+                      "extraAttendancePct": 5, "foodReservePct": 5, "contingencyPct": 10, "staffVolunteers": 30,
+                      "staffMealsPerDay": 1, "vipExtraMealsPerDay": 0, "giftsPerSpecialGuest": 1,
+                      "transportPeople": 0, "vehicleCapacity": 30}',
+      contingency_pct = 10
+  where id = v_youth;
+
+  insert into public.event_requirements (church_id, event_id, key, label, quantity, unit, quantity_source, calculation, sort_order)
+  values
+    (v_church, v_youth, 'food', 'Food / meals', 1324, 'plates', 'calculated',
+     '408 people (350 expected +5% extra + 40 invited guests) × 1 meals × 3 days + 30 volunteers × 1 meals × 3 days, plus 5% food reserve', 1),
+    (v_church, v_youth, 'water', 'Drinking water', 2628, 'bottles', 'calculated',
+     '408 people (350 expected +5% extra + 40 invited guests) + 30 volunteers × 2 bottles × 3 days', 2),
+    (v_church, v_youth, 'chairs', 'Chairs', 408, 'chairs', 'calculated',
+     'One chair per attendee: 408 people (350 expected +5% extra + 40 invited guests)', 3),
+    (v_church, v_youth, 'sound', 'Sound system', 1, 'sets', 'manual', null, 4),
+    (v_church, v_youth, 'projectors', 'Projectors & screens', 2, 'units', 'manual', null, 5),
+    (v_church, v_youth, 'security', 'Security', 6, 'guards', 'manual', null, 6),
+    (v_church, v_prayer, 'tea', 'Tea & snacks', 150, 'servings', 'manual', null, 1),
+    (v_church, v_prayer, 'sound', 'Sound system', 1, 'sets', 'manual', null, 2);
+
+  -- A choir weekend booked in the same sanctuary, with the same sound system, during the youth conference
+  perform public.save_event(v_church,
+    jsonb_build_object('name', 'Choir Rehearsal Weekend', 'event_type', 'choir_event', 'location', 'Main Sanctuary',
+                       'start_date', d + 19, 'end_date', d + 19, 'start_time', '14:00', 'end_time', '18:00',
+                       'expected_attendees', 40, 'priority', 'medium', 'status', 'planning', 'organizer_id', v_admin),
+    '[{"key": "sound", "label": "Sound system", "quantity": 1, "unit": "sets"}]'::jsonb);
+
+  -- A user-defined event type
+  perform public.save_event(v_church,
+    jsonb_build_object('name', 'Men''s Fellowship Breakfast', 'event_type', 'custom',
+                       'custom_type_label', 'Fellowship breakfast', 'location', 'Fellowship Hall',
+                       'start_date', d + 33, 'end_date', d + 33, 'start_time', '07:00', 'end_time', '09:30',
+                       'expected_attendees', 60, 'priority', 'low', 'status', 'draft'),
+    '[{"key": "food", "label": "Food / meals", "quantity": 63, "unit": "plates"}, {"key": "tea", "label": "Tea & snacks", "quantity": 60, "unit": "servings"}]'::jsonb);
+
   -- Second, isolated church
   perform pg_temp.act_as(v_hope);
   v_hope_church := public.create_church('Demo – Hope Chapel', 'Arusha (sample data)', 'TZS');
